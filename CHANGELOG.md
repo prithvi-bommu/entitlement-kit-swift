@@ -4,6 +4,8 @@ All notable user-facing changes are documented here. Releases are tagged only fr
 
 ## Unreleased
 
+## v0.4.0
+
 ### Added
 
 - `RevenueCatEntitlementGateway.logIn(appUserID:)` and `logOut()`, for hosts whose customers have an account. The active ID is persisted through `InstallationIdentityUpdating`, a failed log in changes nothing, and `logOut()` works offline.
