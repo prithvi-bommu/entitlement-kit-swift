@@ -20,6 +20,7 @@ let package = Package(
         ),
         .target(name: "EntitlementKitSwiftUI", dependencies: ["EntitlementKitCore"]),
         .testTarget(name: "EntitlementKitCoreTests", dependencies: ["EntitlementKitCore"]),
+        .testTarget(name: "EntitlementKitRevenueCatTests", dependencies: ["EntitlementKitRevenueCat"]),
         .testTarget(name: "EntitlementKitIntegrationTests", dependencies: ["EntitlementKitCore"]),
     ]
 )

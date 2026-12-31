@@ -14,6 +14,7 @@ public enum WebPurchaseLinkError: Error, Equatable, Sendable {
     case invalidConfiguration([WebBillingConfigurationIssue])
     case missingPackageID(planID: String)
     case couldNotBuildURL
+    case invalidAppUserID
 }
 
 public struct WebBillingConfiguration: Sendable {
@@ -105,6 +106,33 @@ public enum WebPurchaseLinkBuilder {
         components.queryItems = items
         guard let url = components.url else { return .failure(.couldNotBuildURL) }
         return .success(url)
+    }
+
+    /// Builds a Web Purchase Link for a known customer. RevenueCat takes the
+    /// App User ID as the last path segment:
+    /// `https://pay.rev.cat/<token>/<appUserID>` (sandbox links have
+    /// `/sandbox/` before the token).
+    public static func buildURL(
+        configuration: WebBillingConfiguration,
+        planID: String,
+        appUserID: String
+    ) -> Result<URL, WebPurchaseLinkError> {
+        var allowed = CharacterSet()
+        allowed.insert(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
+        guard !["", ".", ".."].contains(appUserID),
+              let encodedID = appUserID.addingPercentEncoding(withAllowedCharacters: allowed) else {
+            return .failure(.invalidAppUserID)
+        }
+        return buildURL(configuration: configuration, planID: planID).flatMap { anonymousURL in
+            guard var components = URLComponents(url: anonymousURL, resolvingAgainstBaseURL: false) else {
+                return .failure(.couldNotBuildURL)
+            }
+            var path = components.percentEncodedPath
+            while path.hasSuffix("/") { path.removeLast() }
+            components.percentEncodedPath = path + "/" + encodedID
+            guard let url = components.url else { return .failure(.couldNotBuildURL) }
+            return .success(url)
+        }
     }
 
     /// Convenience wrapper that applies full configuration validation. Use

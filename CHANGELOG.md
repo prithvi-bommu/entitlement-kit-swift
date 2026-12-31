@@ -4,6 +4,18 @@ All notable user-facing changes are documented here. Releases are tagged only fr
 
 ## Unreleased
 
+### Added
+
+- `RevenueCatEntitlementGateway.logIn(appUserID:)` and `logOut()`, for hosts whose customers have an account. The active ID is persisted through `InstallationIdentityUpdating`, a failed log in changes nothing, and `logOut()` works offline.
+- `RevenueCatEntitlementGateway.refresh()`, which fetches the current status from RevenueCat, and `appUserID`.
+- `WebPurchaseLinkBuilder.buildURL(configuration:planID:appUserID:)` for identified Web Purchase Links, and `AnonymousAppUserID`.
+
+### Changed
+
+- Status that arrives late for a previous customer is dropped.
+- `WebPurchaseLinkError` has a new case, `invalidAppUserID` (source-breaking for exhaustive switches).
+- `KeychainInstallationIdentity` also accepts RevenueCat's anonymous IDs.
+
 ## v0.3.0
 
 ### Added
