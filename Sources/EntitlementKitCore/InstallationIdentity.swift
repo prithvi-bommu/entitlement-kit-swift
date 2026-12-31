@@ -10,6 +10,13 @@ public protocol InstallationIdentityUpdating: InstallationIdentifying {
     func replaceAppUserID(_ appUserID: String) throws
 }
 
+/// RevenueCat's format for the IDs it generates for anonymous customers.
+public enum AnonymousAppUserID {
+    public static func matches(_ appUserID: String) -> Bool {
+        appUserID.hasPrefix("$RCAnonymousID:")
+    }
+}
+
 /// Persists one opaque UUID per installation. Use a Keychain-backed implementation
 /// in apps that need identity to survive an uninstall.
 public final class UserDefaultsInstallationIdentity: InstallationIdentifying, @unchecked Sendable {
@@ -76,7 +83,7 @@ public final class KeychainInstallationIdentity: InstallationIdentityUpdating, @
     }
 
     public func replaceAppUserID(_ appUserID: String) throws {
-        guard UUID(uuidString: appUserID) != nil else { throw IdentityError.invalidID }
+        guard UUID(uuidString: appUserID) != nil || AnonymousAppUserID.matches(appUserID) else { throw IdentityError.invalidID }
         lock.lock()
         defer { lock.unlock() }
         guard write(appUserID) else { throw IdentityError.storageFailed }

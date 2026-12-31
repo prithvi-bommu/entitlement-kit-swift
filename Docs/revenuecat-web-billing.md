@@ -19,6 +19,12 @@
 
 The library does not claim success when checkout opens. Browser checkout is asynchronous; only redeemed/provider-confirmed customer info should unlock host-app features. `redeem(url:)` returns a `RedemptionResult`: `.notRedemptionURL`, `.redeemed(status)`, or `.failed(reason)`. A host should grant access only when the `.redeemed(status)` payload has `status.hasAccess == true`; a redeemed link can still map to an entitlement the host does not grant. Show an appropriate retry or support path for a failure.
 
+## Signed-in customers
+
+If the host app has accounts, call `logIn(appUserID:)` with a stable, opaque account ID (never an email address), and open the link from `buildURL(configuration:planID:appUserID:)`. The ID is the last path segment of the link, so the purchase belongs to that customer without a redemption step. After the customer returns from checkout, call `refresh()`; RevenueCat may take a few seconds to show the purchase.
+
+Call `logOut()` when the customer signs out. Persisting the ID needs an `InstallationIdentityUpdating` identity, and `logIn` and `logOut` should not be combined with `activate(withCode:)`.
+
 ## Expired links and second devices
 
 Redemption links are one-time and time-limited. On an expired redemption result, the host app should tell the customer to check the billing email for the replacement link. Do not collect email addresses or emulate a password-login system in the client.
